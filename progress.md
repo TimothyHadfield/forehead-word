@@ -1,10 +1,49 @@
 # Forehead Word: progress
 
 ## START HERE
-Being built 2026-12-16 by one builder from `Code Projects/manager-data/briefs/forehead-word-brief-2026-12-16.md`. Reference site: Same Word.
+Built 2026-12-16 by one builder from `Code Projects/manager-data/briefs/forehead-word-brief-2026-12-16.md` (+ the 12-15 wave brief). Reference: Same Word (look, structure, kits, tests). **Live, build 2** (Settings shows "Build 2"); code commit `928dbe3`.
+
+- Live: https://timothyhadfield.github.io/forehead-word/ (repo TimothyHadfield/forehead-word, Pages from main / root)
+- Tim's words: `direction.md`. File map and rules for working here: `CLAUDE.md`.
+- The game: everyone has a secret word picked by another player (or by the game). You see everyone's word but your own. On your turn ask one yes/no question or guess. Right = you finish (1st, 2nd...). Ends when one player is left.
+
+## What is built
+- **Rules** (`js/words.mjs`, `js/game.mjs`): forgiving guess matching (case, spaces, punctuation, accents, leading a/an/the, simple plurals: cherries/cherry, boxes/box, glasses/glass; nothing fuzzier). The chooser of people[j] is people[(j+off) % m], off = 1, 2 ... changes each game so you pick for someone new; never yourself. Turn order in seat order, the starter moves one seat each game. Questions and wrong guesses counted per player. "Close enough, count it": any other player, right after a wrong guess (online). Give up = you're out, your word shows. Results: those who guessed in order, then the one left ("last"), then those who gave up / left.
+- **Word lists**: 7 categories x 65 words (Animals, Food, Places, Jobs, At home, Sports, Characters: generic only, no film/brand names). "Need ideas?" shows 4 from a chosen category; "Words" setting: Friends pick, or Random (any or one category).
+- **Online** (main way): Make a room → 2-digit code (kit's new codes) + the kit's "Find players" button on the join screen. 2–6 players. Host picks Words in the lobby. Each phone: a card per player with their word, yours shows "?". Your turn: one box "A question, or your guess" + Ask / Guess / Give up. A question waits for any other phone to tap Yes / Sort of / No (first answer counts), then the turn passes. Log of every question, answer (and who answered), guess. gameId `forehead-word`, `turnTimeoutSec: 0`. A seat the kit hands to a computer (the person left) leaves the game: its words are filled in, it's out.
+- **One phone**: names + Players stepper + Words. Pick: "Pass to Ben / Ana, look away" covers, one word box at a time with Need ideas?. Play: cards show names, counts and places only (•••, never a word until solved). "Hold it up" → full-screen 3-2-1 (no word) → the word, huge, facing the others, with Asked / Wrong / Right / Give up for the others to tap; the word vanishes on the tap, before the phone comes down. So the holder never sees it.
+- Game log (`_profile` kit, game id `forehead-word`): online = won if 1st, score = place (low good), rounds = questions; one phone = played (no winner of mine). 3 achievements. PWA kit (offline one-phone play, update pill). Sound kit. House look from Same Word.
+
+## Checks run (2026-12-16)
+- `npm test`: 13 pass (matching yes/no lists, word lists, picking, a full 4-player game with exact counts and order, one-phone flow, game picks, 2 players, play again rotation, leaving, 300 random games checking secrecy for every seat at every step + JSON + never stuck).
+- `node tools/mutation-check.mjs`: 28 breaks, 28 caught (incl. own word in own view, unsolved word public, turn order, counts, close enough, finishing order).
+- `node tests/local-ui.mjs <url>`: all ok, WebKit 393×659 and Chromium 1280×800, local server: covers show no word, Need ideas?, no word on the turn screen or during the 3-2-1, word shows to the others, gone on tap, order and counts at the end, reload keeps results without logging twice, play again rotates who picks, 6 players with long names fit.
+- `node tests/two-browsers.mjs <url>`: all ok, 3 WebKit phones on real Firestore (throwaway room, host leaves at the end): 2-digit code, each picks the next player's word, every phone's screen AND its received data lack its own word, typed question answered Yes from another phone, "bananas" right, "pengin" wrong then Close enough, same results on all phones, game logs, play again.
+- `node tools/pwa-check.mjs`: 18/18 (WebKit).
+
+## NOT verified
+- A real iPhone (only Safari's engine headless); holding a real phone to a forehead (glare, auto-rotate, screen lock).
+- Online with 4–6 phones; a player leaving mid-game online (unit-tested only); host hand-over.
+- Online free-quota cost per game (one write per pick, question, answer, guess; small).
+- Challenge games (`_profile`): not wired (no computer, multi-winner places).
+
+## Decisions waiting for Tim (defaults are in place)
+1. Name "Forehead Word" (repo `forehead-word`).
+2. One-phone forehead: the others tap Asked / Wrong / Right on the outward screen (no hidden tap zone).
+3. Who picks your word: the next player in the list, rotating each game.
+4. Achievements: "Got it", "Sharp" (3 questions or fewer), "First place".
+5. Icon: a blue head with an amber "?" card on the forehead, on navy.
 
 ## Standing instructions
 - No computer player. No commercial version's name, wording or look.
+- Kit files are unchanged copies (list in CLAUDE.md).
+- Bump `data-version` and every `?v=` in index.html on each deploy.
+
+## Traps
+- The parent folder is not a repo: run git only inside `Forehead_Word` (or its worktree).
+- `python -m http.server` started via Start-Process served an empty folder from the worktree (sandbox); a tiny node static server worked.
+- The kit never marks a room "finished" (`isOver` is always false) so Play again works.
+- `tests/two-browsers.mjs` uses the real shared Firestore (a throwaway room, left at the end, swept by the kit's expiry). Don't loop it.
 
 ## Rejected
 - (none yet)
