@@ -66,16 +66,25 @@ try {
   await F.page.waitForSelector("#say"); await F.page.fill("#say", "bananas"); await F.page.click("[data-act=guess]");
   for (const p of [H, F, G]) await p.page.waitForFunction(() => /1st/.test(document.querySelector(".cards").textContent));
   ok(/Banana/.test(await F.page.textContent(".cards")), "Frendo now sees their word, 1st");
+  await F.page.waitForSelector(".splash");
+  ok(/You got it!/.test(await F.page.textContent(".splash")) && /Banana/.test(await F.page.textContent(".splash")) && /1st/.test(await F.page.textContent(".splash")), "Frendo gets the 'You got it!' moment with the word and place");
+  await H.page.waitForSelector(".toast");
+  ok(/Frendo got it: Banana/.test(await H.page.textContent(".toast")), "the host is told Frendo got it");
+  await shot(F, "4b-gotit"); await F.page.click(".splash");
   ok(!/volcano/i.test(await H.page.evaluate(() => document.body.innerText + JSON.stringify(window.ForeheadWord.snap.pub) + JSON.stringify(window.ForeheadWord.snap.mine))), "the host still can't see Volcano");
   // Gabi guesses "pengin": wrong; Frendo says close enough
   await G.page.waitForSelector("#say"); await G.page.fill("#say", "pengin"); await G.page.click("[data-act=guess]");
+  await G.page.waitForSelector(".splash.quiet");
+  ok(/Not it/.test(await G.page.textContent(".splash")) && !/penguin/i.test(await G.page.textContent(".splash")), "Gabi's wrong guess says Not it, word still hidden");
   await F.page.waitForSelector(".close-row [data-act=close]");
   ok(!(await G.page.$(".close-row [data-act=close]")), "Gabi can't count her own guess");
   await shot(F, "5-close");
   await F.page.click(".close-row [data-act=close]");
   for (const p of [H, F, G]) await p.page.waitForSelector(".res");
   const rows = await H.page.locator(".rr").allTextContents();
-  ok(/^1st\s*Frendo\s*Banana\s*0 questions · 0 ✗/.test(rows[0]) && /^2nd\s*Gabi\s*Penguin\s*0 questions · 0 ✗/.test(rows[1]) && /^3rd\s*Hosty\s*Volcano\s*1 question · 0 ✗ · last/.test(rows[2]), "results on the host " + JSON.stringify(rows));
+  ok(/^1st\s*Frendo\s*Banana\s*0 questions · 0 wrong/.test(rows[0]) && /^2nd\s*Gabi\s*Penguin\s*0 questions · 0 wrong/.test(rows[1]) && /^3rd\s*Hosty\s*Volcano\s*1 question · 0 wrong · last/.test(rows[2]), "results on the host " + JSON.stringify(rows));
+  ok(/You got it!/.test(await G.page.textContent(".splash")) && /Penguin/.test(await G.page.textContent(".splash")) && /2nd/.test(await G.page.textContent(".splash")), "close enough gives Gabi her 'You got it!' too");
+  await G.page.click(".splash");
   ok(JSON.stringify(await F.page.locator(".rr").allTextContents()) === JSON.stringify(rows), "the same results on Frendo's phone");
   ok(/pengin\s*✓ close enough/.test(await G.page.textContent(".trail")), "the log says close enough");
   await shot(H, "6-over"); await shot(F, "6-over");

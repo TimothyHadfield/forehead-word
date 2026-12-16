@@ -159,7 +159,22 @@ select.txt.sel:disabled { opacity: .7; cursor: default; }
 .fore-count { font-size: 120px; font-weight: 900; color: var(--accent-warm); line-height: 1; animation: pop .55s ease-out; }
 .fore-hint { color: var(--muted); font-size: 16px; max-width: 26ch; }
 .fore-name { color: var(--muted); font-size: 15px; font-weight: 700; }
-.fore-word { font-weight: 900; color: #fff; line-height: 1.05; overflow-wrap: anywhere; max-width: 100%; flex: 1; display: flex; align-items: center; justify-content: center; }
+.fore-word { font-weight: 900; color: #fff; line-height: 1.05; width: 100%; max-width: 100%; flex: 1; min-height: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+/* whole words only: fitFore() shrinks the size until the longest word fits one line */
+.fore-word span { display: block; max-width: 100%; overflow-wrap: normal; word-break: normal; hyphens: none; overflow: hidden; }
+/* the moment after a guess: right = the word and place, wrong = "Not it" */
+.splash { position: fixed; inset: 0; z-index: 70; background: rgba(8,10,16,.95); display: flex; align-items: center; justify-content: center; padding: 20px; text-align: center; cursor: pointer; animation: spfade .2s ease-out; }
+.splash.quiet { pointer-events: none; background: rgba(8,10,16,.6); }
+.sp-in { display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: 100%; animation: pop .5s ease-out both; }
+.sp-k { font-size: 30px; font-weight: 900; color: var(--text); }
+.sp-k.good { color: var(--good); } .sp-k.bad { color: var(--bad); font-size: 40px; }
+.sp-w { font-size: 44px; font-weight: 900; color: var(--accent-warm); line-height: 1.05; overflow-wrap: break-word; max-width: 100%; }
+.sp-p { font-size: 20px; font-weight: 850; background: var(--accent-warm); color: #241a08; border-radius: 999px; padding: 3px 14px; }
+.sp-s { font-size: 15px; color: var(--muted); font-weight: 650; }
+.sp-tap { font-size: 12.5px; color: var(--muted); margin-top: 10px; }
+@keyframes spfade { from { opacity: 0; } }
+.tagline { margin: -2px 0 2px; text-align: center; color: var(--muted); font-size: 14px; }
+@media (prefers-reduced-motion: reduce) { .splash, .sp-in { animation: none; } }
 .fore-acts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; max-width: 560px; }
 .fore-x { color: var(--muted); }
 @keyframes pop { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }

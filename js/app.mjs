@@ -82,6 +82,23 @@ function onSnap(s) {
     NET.snap = null; home = "home";
   }
   if (tab === "play") renderPlay(); else if (tab === "settings") renderSettings();
+  if (netPlaying()) netMoments(s);
+}
+// Online: the moment a guess lands. Your right guess = your word, big; someone else's = a toast; your wrong one = "Not it".
+let seenLog = null;
+function netMoments(s) {
+  const p = s.pub, me = s.mySeat, was = seenLog;
+  seenLog = { g: p.gameNo, n: p.log.length, d: p.done.length };
+  if (!was || was.g !== p.gameNo) return;
+  for (const e of p.log.slice(was.n)) {
+    if (e.k === "guess" && !e.ok && e.s === me) { splash(`<div class="sp-k bad">Not it</div>`, 1400, true); FX && FX.play("error"); }
+    else if (e.k === "give" && e.s === me) splash(`<div class="sp-k">You gave up</div><div class="sp-s">It was</div><div class="sp-w">${esc(p.known[me] || "")}</div>`, 3500);
+  }
+  // a new finisher (a right guess, or "close enough")
+  for (const i of p.done.slice(was.d)) {
+    if (i === me) splashGot("You got it!", p.known[me], p.done.indexOf(me) + 1);
+    else { toast(`${p.names[i]} got it: ${p.known[i] || ""}`); FX && FX.play("ding"); }
+  }
 }
 async function netGo(kind) {
   if (NET.busy) return;
@@ -199,9 +216,40 @@ function foreEnd(a) {
   if (!fore) return;
   const seat = fore.seat; fore = null; clearInterval(foreTimer); renderFore();
   if (!a) { renderGame(); return; }
-  if (localAct(seat, a)) { FX && FX.play(a.t === "judge" && a.ok ? "ding" : "place"); renderGame(); }
+  if (localAct(seat, a)) {
+    FX && FX.play(a.t === "judge" && a.ok ? "ding" : "place"); renderGame();
+    // the moment the holder lowers the phone: right = their word and place; wrong = "Not it" (word still secret)
+    const p = game.publicView(L.s), nm = esc(p.names[seat]), next = p.phase === "play" ? esc(p.names[p.turn]) + "'s turn" : "";
+    if (a.t === "judge" && a.ok) splashGot(nm + " got it!", p.known[seat], p.done.indexOf(seat) + 1);
+    else if (a.t === "judge") splash(`<div class="sp-k bad">Not it</div><div class="sp-s">${next}</div>`, 1600, true);
+    else if (a.t === "give") splash(`<div class="sp-k">${nm} gave up</div><div class="sp-s">It was</div><div class="sp-w">${esc(p.known[seat] || "")}</div>`, 3500);
+  }
 }
-function fitWord(w) { const n = String(w).length; return n <= 6 ? 30 : n <= 10 ? 22 : n <= 16 ? 15 : 11; }   // vw
+// A full-screen moment over the table. quiet = taps go through to the page (it fades by itself).
+let splashT = null;
+function splash(html, ms, quiet) {
+  closeSplash();
+  const el = document.createElement("div"); el.className = "splash" + (quiet ? " quiet" : ""); el.setAttribute("role", "status");
+  el.innerHTML = `<div class="sp-in">${html}${quiet ? "" : `<div class="sp-tap">tap to go on</div>`}</div>`;
+  if (!quiet) el.addEventListener("click", closeSplash);
+  document.body.appendChild(el);
+  splashT = setTimeout(closeSplash, ms);
+}
+function closeSplash() { clearTimeout(splashT); const el = $(".splash"); if (el) el.remove(); }
+function splashGot(title, word, place) {
+  splash(`<div class="sp-k good">${title}</div><div class="sp-w">${esc(word || "")}</div>${place > 0 ? `<div class="sp-p">${ord(place)}</div>` : ""}`, 4500);
+  FX && setTimeout(() => FX.celebrate({ kind: place === 1 ? "win" : "big" }), 120);
+}
+function fitWord(w) { const n = String(w).length; return n <= 6 ? 30 : n <= 10 ? 22 : n <= 16 ? 15 : 11; }   // vw: a first guess, fitFore() makes it fit
+// Shrink the forehead word until every word in it fits on one line and the whole thing fits the space (no mid-word breaks).
+function fitFore() {
+  const box = $(".fore-word"), t = box && box.firstElementChild; if (!t) return;
+  let fs = parseFloat(getComputedStyle(box).fontSize);
+  for (let k = 0; k < 40 && fs > 12; k++) {
+    if (t.scrollWidth <= t.clientWidth + 1 && t.offsetHeight <= box.clientHeight + 1) break;
+    fs *= 0.92; box.style.fontSize = fs + "px";
+  }
+}
 function renderFore() {
   let el = $(".fore");
   if (!fore) { if (el) el.remove(); return; }
@@ -209,9 +257,10 @@ function renderFore() {
   const w = L.s.words[fore.seat], name = L.s.names[fore.seat];
   el.innerHTML = fore.count > 0
     ? `<div class="fore-count">${fore.count}</div><div class="fore-hint">${esc(name)}: hold it to your forehead, screen out</div><button class="btn small ghost fore-x" data-act="forecancel">Cancel</button>`
-    : `<div class="fore-name">${esc(name)}'s word</div><div class="fore-word" style="font-size:min(${fitWord(w)}vw, ${fitWord(w) * 1.6}vh)">${esc(w)}</div>
+    : `<div class="fore-name">${esc(name)}'s word</div><div class="fore-word" style="font-size:min(${fitWord(w)}vw, ${fitWord(w) * 1.6}vh)"><span>${esc(w)}</span></div>
        <div class="fore-acts"><button class="btn big" data-act="fore-ask">Asked<span class="sub">a question</span></button><button class="btn big bad-b" data-act="fore-wrong">Wrong<span class="sub">guess</span></button><button class="btn big good-b" data-act="fore-right">Right<span class="sub">guess</span></button></div>
        <button class="btn small ghost fore-x" data-act="fore-give">Give up</button>`;
+  if (fore.count <= 0) fitFore();
 }
 
 // ------------------------------------------------------------------ home
@@ -220,6 +269,7 @@ function renderHome() {
   const names = `<div class="names">${Array.from({ length: n }, (_, i) => `<input class="txt" data-name="${i}" maxlength="12" placeholder="Player ${i + 1}" value="${esc(settings.names[i] || "")}" aria-label="Name of player ${i + 1}">`).join("")}</div>`;
   $("#v-play").innerHTML = `<div class="setup">
     <div class="hero"><img src="icon.svg" alt=""><h1>Forehead Word</h1></div>
+    <p class="tagline">Everyone sees your word but you.</p>
     <button class="btn big warm" data-act="online">Online<span class="sub">each on your own phone</span></button>
     <div class="lbl-row"><span class="label">One phone</span><button class="q" data-act="rules" aria-label="How to play">?</button></div>
     <div class="set-grid">
@@ -265,7 +315,7 @@ const nameOf = (p, i) => esc(p.names[i]);
 function counts(p, i) {
   const bits = [];
   if (p.asks[i]) bits.push(`${p.asks[i]} Q`);
-  if (p.wrongs[i]) bits.push(`${p.wrongs[i]} ✗`);
+  if (p.wrongs[i]) bits.push(`${p.wrongs[i]} wrong`);
   return bits.join(" · ");
 }
 // One card per player: their word (online: everyone's but yours), place once finished.
@@ -349,7 +399,7 @@ function renderGame(keepInput) {
   } else {
     phase = "Game over";
     const res = results(p);
-    body = `<div class="res">${res.map((r) => `<div class="rr${r.seat === v.me ? " me" : ""}"><b class="plc${r.place === 1 && r.how === "got" ? " first" : ""}">${r.how === "out" ? "–" : ord(r.place)}</b><span class="rn">${nameOf(p, r.seat)}</span><span class="rw">${esc(p.known[r.seat] || "")}</span><span class="rc">${plural(r.asks, "question")} · ${r.wrongs} ✗${r.how === "out" ? " · gave up" : r.how === "last" ? " · last" : ""}</span></div>`).join("")}</div>
+    body = `<div class="res">${res.map((r) => `<div class="rr${r.seat === v.me ? " me" : ""}"><b class="plc${r.place === 1 && r.how === "got" ? " first" : ""}">${r.how === "out" ? "–" : ord(r.place)}</b><span class="rn">${nameOf(p, r.seat)}</span><span class="rw">${esc(p.known[r.seat] || "")}</span><span class="rc">${plural(r.asks, "question")} · ${r.wrongs} wrong${r.how === "out" ? " · gave up" : r.how === "last" ? " · last" : ""}</span></div>`).join("")}</div>
       <div class="cover"><button class="btn big warm" data-act="again">Play again<span class="sub">new words</span></button><button class="btn big" data-act="${v.mode === "online" ? "netleave" : "quit"}">Done</button></div>`;
   }
   const old = $("#word") || $("#say"), keep = old ? { id: old.id, v: old.value, f: document.activeElement === old } : null;

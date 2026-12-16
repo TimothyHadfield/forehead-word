@@ -46,21 +46,33 @@ async function run(tag, engine, ctxOpt) {
     await shot("4-count");
     await page.waitForSelector(".fore-word", { timeout: 5000 });
     ok((await page.textContent(".fore-word")).trim() === "Elephant", `${tag}: Ana's word shows to the others`);
+    const wholeWords = async (who) => { const r = await page.evaluate(() => { const s = document.querySelector(".fore-word span"); if (!s) return null; const g = document.createRange(); g.selectNodeContents(s); const tops = new Set([...g.getClientRects()].map((x) => Math.round(x.top))); return { lines: tops.size, words: s.textContent.trim().split(/\s+/).length, over: s.scrollWidth > s.clientWidth + 1 }; });
+      ok(r && r.lines <= r.words && !r.over, `${tag}: ${who}'s word fits with no mid-word break ${JSON.stringify(r)}`); };
+    await wholeWords("Ana");
     ok(await onScreen("[data-act=fore-right]"), `${tag}: Right / Wrong / Asked on screen`);
     await shot("5-forehead");
     await page.click("[data-act=fore-ask]");
     ok(!(await page.$(".fore")), `${tag}: the word is gone as soon as they tap`);
     await noWords(WORDS, "after Asked, no word on screen");
     ok(/Ben's turn/.test(await page.textContent(".phase")), `${tag}: then Ben's turn`);
-    const hold = async (act) => { await page.click("[data-act=forehead]"); await page.waitForSelector(".fore-word", { timeout: 5000 }); await page.click(`[data-act=${act}]`); };
+    // right and give up show a splash the holder taps away; wrong shows "Not it" that taps go through
+    const hold = async (act, check) => { await page.click("[data-act=forehead]"); await page.waitForSelector(".fore-word", { timeout: 5000 }); if (check) await check(); await page.click(`[data-act=${act}]`); if (act === "fore-right" || act === "fore-give") { await page.waitForSelector(".splash"); return; } };
+    const tapOn = () => page.click(".splash");
     await hold("fore-wrong");                    // Ben wrong
-    await hold("fore-right");                    // Cy right: 1st
+    ok(/Not it/.test(await page.textContent(".splash")) && /Cy's turn/.test(await page.textContent(".splash")), `${tag}: a wrong guess says "Not it", next turn`);
+    await noWords(WORDS, "after Wrong, Ben's word stays secret");
+    await page.waitForTimeout(500); await shot("5b-notit");
+    await hold("fore-right", () => wholeWords("Cy"));   // Cy right: 1st
+    ok(/Cy got it!/.test(await page.textContent(".splash")) && /Eiffel Tower/.test(await page.textContent(".splash")) && /1st/.test(await page.textContent(".splash")), `${tag}: a right guess shows Cy's word and place`);
+    await page.waitForTimeout(600); await shot("5c-gotit"); await tapOn();
     ok(/Eiffel Tower/.test(await page.textContent(".cards")) && /1st/.test(await page.textContent(".cards")), `${tag}: Cy's word shows once solved, 1st`);
     await hold("fore-give");                     // Di gives up
-    await hold("fore-right");                    // Ana right: 2nd -> Ben is last, game over
+    ok(/Di gave up/.test(await page.textContent(".splash")) && /Ice cream/.test(await page.textContent(".splash")), `${tag}: giving up shows the word`);
+    await tapOn();
+    await hold("fore-right"); await tapOn();     // Ana right: 2nd -> Ben is last, game over
     await page.waitForSelector(".res");
     const res = await page.locator(".rr").allTextContents();
-    ok(/^1st\s*Cy\s*Eiffel Tower/.test(res[0]) && /^2nd\s*Ana\s*Elephant\s*1 question/.test(res[1]) && /^3rd\s*Ben\s*Pizza.*1 ✗.*last/.test(res[2]) && /^–\s*Di\s*Ice cream.*gave up/.test(res[3]), `${tag}: order and counts ${JSON.stringify(res)}`);
+    ok(/^1st\s*Cy\s*Eiffel Tower/.test(res[0]) && /^2nd\s*Ana\s*Elephant\s*1 question/.test(res[1]) && /^3rd\s*Ben\s*Pizza.*1 wrong.*last/.test(res[2]) && /^–\s*Di\s*Ice cream.*gave up/.test(res[3]), `${tag}: order and counts ${JSON.stringify(res)}`);
     await shot("6-over"); ok(await fits(), `${tag}: results fit, no scroll`);
     const rec = await page.evaluate(() => Profile.log().at(-1));
     ok(rec && rec.m === "friends", `${tag}: game log has the game ${JSON.stringify(rec)}`);
@@ -69,7 +81,7 @@ async function run(tag, engine, ctxOpt) {
     ok((await page.evaluate(() => Profile.log().length)) === 1, `${tag}: and doesn't log the game twice`);
     await page.click("[data-act=again]");
     ok(/Pass to Ana/.test(await page.textContent(".cover")) && /Cy, look away/.test(await page.textContent(".cover")), `${tag}: play again: Ana picks for someone new (Cy, not Di)`);
-    await page.click("#tabs [data-tab=settings]"); await page.click("[data-act=quit]");
+    await page.click("#tabs [data-tab=settings]"); await page.click("#v-settings [data-act=quit]");
     // 6 players, game picks, long names
     for (let k = 0; k < 2; k++) await page.click("[data-step=players][data-d='1']");
     await page.selectOption("#wordsSel", "game:places");
