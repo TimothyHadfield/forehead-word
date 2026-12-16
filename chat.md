@@ -5,3 +5,8 @@
 - Built rules + word lists + kit game, one phone with the forehead screen, online rooms (build 1, 3ca3438), then the three-phone test, mutation check, offline check (build 2, 928dbe3).
 - Verified: unit 13/13, mutation 28/28, local UI both widths, three phones on real Firestore, PWA 18/18.
 - Left for Tim: name, forehead tap design, who picks whose word, achievements, icon (progress.md).
+
+## 2026-12-16 — polish pass, build 3 (builder)
+- Brief: `manager-data/briefs/minigames-polish-brief-2026-12-16.md` (Tim gave design freedom for this pass). Review: `docs/review-2026-12-16.md`.
+- Found the forehead word broke mid-word at phone width ("Elephan / t"); fixed with a measured fit. Added the guess moment (got it / Not it / gave up) on one phone and online, "1 wrong" counts, home tagline. Live 2e4592e.
+- Verified: local-ui (new checks seen failing on build 2) local + live, three phones online on live, unit 13, mutation 28/28, pwa 18/18.

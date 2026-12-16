@@ -1,7 +1,7 @@
 # Forehead Word: progress
 
 ## START HERE
-Built 2026-12-16 by one builder from `Code Projects/manager-data/briefs/forehead-word-brief-2026-12-16.md` (+ the 12-15 wave brief). Reference: Same Word (look, structure, kits, tests). **Live, build 2** (Settings shows "Build 2"); code commit `928dbe3`.
+Built 2026-12-16 by one builder from `Code Projects/manager-data/briefs/forehead-word-brief-2026-12-16.md` (+ the 12-15 wave brief). Reference: Same Word (look, structure, kits, tests). **Live, build 3** (Settings shows "Build 3"); code commit `2e4592e` (polish pass, brief `manager-data/briefs/minigames-polish-brief-2026-12-16.md`, review in `docs/review-2026-12-16.md`).
 
 - Live: https://timothyhadfield.github.io/forehead-word/ (repo TimothyHadfield/forehead-word, Pages from main / root)
 - Tim's words: `direction.md`. File map and rules for working here: `CLAUDE.md`.
@@ -12,9 +12,11 @@ Built 2026-12-16 by one builder from `Code Projects/manager-data/briefs/forehead
 - **Word lists**: 7 categories x 65 words (Animals, Food, Places, Jobs, At home, Sports, Characters: generic only, no film/brand names). "Need ideas?" shows 4 from a chosen category; "Words" setting: Friends pick, or Random (any or one category).
 - **Online** (main way): Make a room → 2-digit code (kit's new codes) + the kit's "Find players" button on the join screen. 2–6 players. Host picks Words in the lobby. Each phone: a card per player with their word, yours shows "?". Your turn: one box "A question, or your guess" + Ask / Guess / Give up. A question waits for any other phone to tap Yes / Sort of / No (first answer counts), then the turn passes. Log of every question, answer (and who answered), guess. gameId `forehead-word`, `turnTimeoutSec: 0`. A seat the kit hands to a computer (the person left) leaves the game: its words are filled in, it's out.
 - **One phone**: names + Players stepper + Words. Pick: "Pass to Ben / Ana, look away" covers, one word box at a time with Need ideas?. Play: cards show names, counts and places only (•••, never a word until solved). "Hold it up" → full-screen 3-2-1 (no word) → the word, huge, facing the others, with Asked / Wrong / Right / Give up for the others to tap; the word vanishes on the tap, before the phone comes down. So the holder never sees it.
+- **Build 3 polish:** the forehead word fits whole words (`fitFore()` shrinks until no word breaks; was "Elephan / t" at 393 px). A splash after each guess (`splash()` / `splashGot()` in app.mjs): one phone Right = "<name> got it!" + word + place + confetti, tap to go on; Wrong = "Not it" + next turn, `quiet` (taps go through, word stays secret); Give up = the word. Online (`netMoments()`, driven by new entries in `p.done` so "Close enough" counts): you = "You got it!" splash, others = a toast, your wrong guess = "Not it". Counts say "1 wrong" (was a cross). Home tagline.
 - Game log (`_profile` kit, game id `forehead-word`): online = won if 1st, score = place (low good), rounds = questions; one phone = played (no winner of mine). 3 achievements. PWA kit (offline one-phone play, update pill). Sound kit. House look from Same Word.
 
 ## Checks run (2026-12-16)
+- Build 3: `node tests/local-ui.mjs` all ok local and live build 3 (new: whole-word fit for Elephant and Eiffel Tower, Not it with no word shown, got-it splash with word + place, give-up splash; seen failing on live build 2). `tests/two-browsers.mjs` all ok on live build 3 (new: Frendo's "You got it!", host's toast, Gabi's "Not it", close enough gives Gabi hers). `npm test` 13, mutation 28/28, pwa-check 18/18.
 - `npm test`: 13 pass (matching yes/no lists, word lists, picking, a full 4-player game with exact counts and order, one-phone flow, game picks, 2 players, play again rotation, leaving, 300 random games checking secrecy for every seat at every step + JSON + never stuck).
 - `node tools/mutation-check.mjs`: 28 breaks, 28 caught (incl. own word in own view, unsolved word public, turn order, counts, close enough, finishing order).
 - `node tests/local-ui.mjs <url>`: all ok, WebKit 393×659 and Chromium 1280×800, local server: covers show no word, Need ideas?, no word on the turn screen or during the 3-2-1, word shows to the others, gone on tap, order and counts at the end, reload keeps results without logging twice, play again rotates who picks, 6 players with long names fit.
@@ -33,6 +35,8 @@ Built 2026-12-16 by one builder from `Code Projects/manager-data/briefs/forehead
 3. Who picks your word: the next player in the list, rotating each game.
 4. Achievements: "Got it", "Sharp" (3 questions or fewer), "First place".
 5. Icon: a blue head with an amber "?" card on the forehead, on navy.
+6. (build 3) The "got it" moment stays up until tapped (or 4.5 s); "Not it" fades by itself after 1.6 s.
+7. (build 3) No turn timer. Default: none.
 
 ## Standing instructions
 - No computer player. No commercial version's name, wording or look.
