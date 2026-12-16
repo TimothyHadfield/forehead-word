@@ -27,7 +27,8 @@ function checkSecrecy(s) {
   const pub = game.publicView(s);
   for (const i of s.people) {
     const own = s.words[i]; if (own == null) continue;
-    const solved = pub.known[i] != null;
+    const solved = s.phase === "over" || s.done.includes(i) || s.out.includes(i) || s.gone.includes(i);
+    if (!solved) assert.equal(pub.known[i], undefined, `seat ${i}'s unsolved word is public`);
     if (!solved) {
       const seen = strings([pub, game.privateView(s, i)]);
       assert.ok(!seen.some((t) => sameWord(t, own)), `seat ${i} can see its own word "${own}" (phase ${s.phase})`);
@@ -141,6 +142,7 @@ test("a person who leaves (the kit's computer takes the seat): their words are f
   assert.deepEqual(game.toAct(s), [1], "a seat that left doesn't answer");
   s = act(s, 1, game.bot());          // Ben leaves too: Ana is the last one
   assert.equal(s.phase, "over");
+  assert.deepEqual(results(game.publicView(s)).map((r) => [r.seat, r.how]), [[0, "last"], [2, "out"], [1, "out"]]);
   const comp = game.setup(4, {}, rng, [{ kind: "human", name: "A" }, { kind: "computer" }, { kind: "human", name: "C" }, { kind: "empty" }]);
   assert.deepEqual(comp.people, [0, 2], "computer seats sit out");
 });

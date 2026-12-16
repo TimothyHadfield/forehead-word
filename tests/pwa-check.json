@@ -1,0 +1,10 @@
+{
+  "repo": "forehead-word",
+  "ready": "!!(window.ForeheadWord && document.querySelector('#v-play [data-act=local], #v-play .game'))",
+  "play": [
+    "(async () => { const w = (ms) => new Promise((r) => setTimeout(r, ms)), q = (s) => document.querySelector(s); if (!window.ForeheadWord.L) { q('#v-play [data-act=local]').click(); await w(200); } const L = () => window.ForeheadWord.L; window.__t = L().s.log.length; for (let k = 0; k < 8 && L().s.phase === 'pick'; k++) { q('[data-act=uncover]').click(); await w(50); q('#word').value = 'w' + Date.now() + k; q('[data-act=lock]').click(); await w(50); } q('[data-act=forehead]').click(); await w(2700); q('[data-act=fore-ask]').click(); })()"
+  ],
+  "played": "(() => { const L = window.ForeheadWord.L; return !!(L && L.s.log.length > window.__t && !window.ForeheadWord.fore); })()",
+  "safe": "(() => { document.querySelector('#tabs [data-tab=settings]').click(); const b = document.querySelector('#v-settings [data-act=quit]'); if (b) b.click(); })()",
+  "debug": "JSON.stringify((() => { const L = window.ForeheadWord.L; return L ? { phase: L.s.phase, log: L.s.log.length, before: window.__t, fore: !!window.ForeheadWord.fore } : null; })())"
+}
