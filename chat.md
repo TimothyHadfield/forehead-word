@@ -10,3 +10,6 @@
 - Brief: `manager-data/briefs/minigames-polish-brief-2026-12-16.md` (Tim gave design freedom for this pass). Review: `docs/review-2026-12-16.md`.
 - Found the forehead word broke mid-word at phone width ("Elephan / t"); fixed with a measured fit. Added the guess moment (got it / Not it / gave up) on one phone and online, "1 wrong" counts, home tagline. Live 2e4592e.
 - Verified: local-ui (new checks seen failing on build 2) local + live, three phones online on live, unit 13, mutation 28/28, pwa 18/18.
+
+## 2026-12-16 — in person + remote pass, build 4 (builder, brief `manager-data/briefs/minigames-inperson-remote-brief-2026-12-16.md`)
+- Tim: "make each one supported so that you can play in person well and easily, but also a remot option". Online already has questions, answers and guesses on screen (no game change). Home wording now shared by all 8 mini games ("Online: your own phones" / "Together: one phone"). Live 1ba22b7.

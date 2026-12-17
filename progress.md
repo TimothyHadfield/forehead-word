@@ -1,7 +1,8 @@
 # Forehead Word: progress
 
 ## START HERE
-Built 2026-12-16 by one builder from `Code Projects/manager-data/briefs/forehead-word-brief-2026-12-16.md` (+ the 12-15 wave brief). Reference: Same Word (look, structure, kits, tests). **Live, build 3** (Settings shows "Build 3"); code commit `2e4592e` (polish pass, brief `manager-data/briefs/minigames-polish-brief-2026-12-16.md`, review in `docs/review-2026-12-16.md`).
+Built 2026-12-16 by one builder from `Code Projects/manager-data/briefs/forehead-word-brief-2026-12-16.md` (+ the 12-15 wave brief). Reference: Same Word (look, structure, kits, tests). **Live, build 4** (Settings shows "Build 4"); code commit `1ba22b7` (in person + remote pass, brief `manager-data/briefs/minigames-inperson-remote-brief-2026-12-16.md`). Build 3 = polish pass (`docs/review-2026-12-16.md`).
+- **Build 4 (in person + remote):** home choices use the wording shared by all 8 mini games: big button **"Online: your own phones"** (note "apart or in the same room") and the one-phone section label **"Together: one phone"** (Start keeps "pass the phone around"). How to play says the same. Checked remote: online already has everything on screen (typed question, Yes / Sort of / No taps from any other phone, typed guess auto-checked, Close enough, Give up), so no game change. An empty Ask online still means "asking out loud" (for the same room).
 
 - Live: https://timothyhadfield.github.io/forehead-word/ (repo TimothyHadfield/forehead-word, Pages from main / root)
 - Tim's words: `direction.md`. File map and rules for working here: `CLAUDE.md`.
@@ -16,6 +17,7 @@ Built 2026-12-16 by one builder from `Code Projects/manager-data/briefs/forehead
 - Game log (`_profile` kit, game id `forehead-word`): online = won if 1st, score = place (low good), rounds = questions; one phone = played (no winner of mine). 3 achievements. PWA kit (offline one-phone play, update pill). Sound kit. House look from Same Word.
 
 ## Checks run (2026-12-16)
+- Build 4: `npm test` 13/13, `tests/local-ui.mjs` all ok locally (393 WebKit + 1280 Chromium), home screenshot looked at. LIVE build 4: `tests/two-browsers.mjs` all ok (33 checks, three phones, real Firestore; a first run under heavy laptop load timed out at Start with "Failed sending data to the peer" network errors, the rerun passed).
 - Build 3: `node tests/local-ui.mjs` all ok local and live build 3 (new: whole-word fit for Elephant and Eiffel Tower, Not it with no word shown, got-it splash with word + place, give-up splash; seen failing on live build 2). `tests/two-browsers.mjs` all ok on live build 3 (new: Frendo's "You got it!", host's toast, Gabi's "Not it", close enough gives Gabi hers). `npm test` 13, mutation 28/28, pwa-check 18/18.
 - `npm test`: 13 pass (matching yes/no lists, word lists, picking, a full 4-player game with exact counts and order, one-phone flow, game picks, 2 players, play again rotation, leaving, 300 random games checking secrecy for every seat at every step + JSON + never stuck).
 - `node tools/mutation-check.mjs`: 28 breaks, 28 caught (incl. own word in own view, unsolved word public, turn order, counts, close enough, finishing order).
