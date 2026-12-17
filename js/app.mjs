@@ -270,8 +270,8 @@ function renderHome() {
   $("#v-play").innerHTML = `<div class="setup">
     <div class="hero"><img src="icon.svg" alt=""><h1>Forehead Word</h1></div>
     <p class="tagline">Everyone sees your word but you.</p>
-    <button class="btn big warm" data-act="online">Online<span class="sub">each on your own phone</span></button>
-    <div class="lbl-row"><span class="label">One phone</span><button class="q" data-act="rules" aria-label="How to play">?</button></div>
+    <button class="btn big warm" data-act="online">Online: your own phones<span class="sub">apart or in the same room</span></button>
+    <div class="lbl-row"><span class="label">Together: one phone</span><button class="q" data-act="rules" aria-label="How to play">?</button></div>
     <div class="set-grid">
       <div class="stepper"><span>Players</span><div class="row"><button class="btn small" data-step="players" data-d="-1" aria-label="Fewer players" ${n <= MIN_PLAYERS ? "disabled" : ""}>−</button><b class="num">${n}</b><button class="btn small" data-step="players" data-d="1" aria-label="More players" ${n >= MAX_PLAYERS ? "disabled" : ""}>+</button></div></div>
       ${wordSelect("wordsSel", settings.words)}
@@ -450,7 +450,7 @@ function openRules() {
     <p>On your turn, ask one yes/no question about your word, or guess it. Right: you're done and get the next place. Wrong: your turn ends. The game ends when one player is left.</p>
     <h4>Who picks the words</h4><p>Each player picks the word for the next player, in secret. "Need ideas?" suggests some. Or let the game pick at random.</p>
     <h4>Guessing</h4><ul><li>Capitals, spaces, punctuation, "a" / "the" and simple plurals don't matter.</li><li>Close but not exact? The others can tap "Close enough, count it".</li></ul>
-    <h4>Two ways to play</h4><p><b>Online:</b> one player makes a room, friends join with its code. Your phone shows everyone's word and a ? for yours. <b>One phone:</b> on your turn, hold the phone to your forehead, screen out. The others answer out loud and tap what happened.</p>`);
+    <h4>Two ways to play</h4><p><b>Online: your own phones.</b> One player makes a room, friends join with Find players or its code. Your phone shows everyone's word and a ? for yours; questions, answers and guesses are all on screen, so it works apart too. <b>Together: one phone.</b> On your turn, hold the phone to your forehead, screen out. The others answer out loud and tap what happened.</p>`);
 }
 
 // ------------------------------------------------------------------ tabs + events
