@@ -1,6 +1,13 @@
 # Forehead Word: progress
 
 ## START HERE
+**Live now: build 5 (2026-12-30), fixes from a new-user test.** Older build notes follow.
+- **Letters were cut off** on the big forehead screen (g, j, p, q, y, and the sides of a wide word): the box hides overflow and its line is tight, so `.fore-word span` got padding. The small button lines had the same cut.
+- **Give up asks first** ("Give up?" Keep playing / Give up), on one phone and online. The sheet now sits above the forehead screen.
+- **Back button** (`js/back.mjs`, the same file in all 8 mini games): the phone's Back closes what is open one layer at a time (rules, My stats, Settings, the Online screen, the big word) and asks "Quit this game?" / "Leave the room?" instead of leaving the site. `wireBack()` in app.mjs lists the layers: a new panel needs a line there.
+- Checks: new `tests/back-ui.mjs` 56 (fails on build 4), `npm test`, mutation, `tests/local-ui.mjs` (Give up is now two taps there). Not run: the real-Firestore test; Back in a live room on two real phones; the iPhone's own font.
+- **Tim's calls (plainest built):** the three questions' wording.
+
 Built 2026-12-16 by one builder from `Code Projects/manager-data/briefs/forehead-word-brief-2026-12-16.md` (+ the 12-15 wave brief). Reference: Same Word (look, structure, kits, tests). **Live, build 4** (Settings shows "Build 4"); code commit `1ba22b7` (in person + remote pass, brief `manager-data/briefs/minigames-inperson-remote-brief-2026-12-16.md`). Build 3 = polish pass (`docs/review-2026-12-16.md`).
 - **Build 4 (in person + remote):** home choices use the wording shared by all 8 mini games: big button **"Online: your own phones"** (note "apart or in the same room") and the one-phone section label **"Together: one phone"** (Start keeps "pass the phone around"). How to play says the same. Checked remote: online already has everything on screen (typed question, Yes / Sort of / No taps from any other phone, typed guess auto-checked, Close enough, Give up), so no game change. An empty Ask online still means "asking out loud" (for the same room).
 

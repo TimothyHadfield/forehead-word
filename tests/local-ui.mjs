@@ -56,7 +56,7 @@ async function run(tag, engine, ctxOpt) {
     await noWords(WORDS, "after Asked, no word on screen");
     ok(/Ben's turn/.test(await page.textContent(".phase")), `${tag}: then Ben's turn`);
     // right and give up show a splash the holder taps away; wrong shows "Not it" that taps go through
-    const hold = async (act, check) => { await page.click("[data-act=forehead]"); await page.waitForSelector(".fore-word", { timeout: 5000 }); if (check) await check(); await page.click(`[data-act=${act}]`); if (act === "fore-right" || act === "fore-give") { await page.waitForSelector(".splash"); return; } };
+    const hold = async (act, check) => { await page.click("[data-act=forehead]"); await page.waitForSelector(".fore-word", { timeout: 5000 }); if (check) await check(); await page.click(`[data-act=${act}]`); if (act === "give") await page.click("[data-act=give-yes]"); if (act === "fore-right" || act === "give") { await page.waitForSelector(".splash"); return; } };
     const tapOn = () => page.click(".splash");
     await hold("fore-wrong");                    // Ben wrong
     ok(/Not it/.test(await page.textContent(".splash")) && /Cy's turn/.test(await page.textContent(".splash")), `${tag}: a wrong guess says "Not it", next turn`);
@@ -66,7 +66,7 @@ async function run(tag, engine, ctxOpt) {
     ok(/Cy got it!/.test(await page.textContent(".splash")) && /Eiffel Tower/.test(await page.textContent(".splash")) && /1st/.test(await page.textContent(".splash")), `${tag}: a right guess shows Cy's word and place`);
     await page.waitForTimeout(600); await shot("5c-gotit"); await tapOn();
     ok(/Eiffel Tower/.test(await page.textContent(".cards")) && /1st/.test(await page.textContent(".cards")), `${tag}: Cy's word shows once solved, 1st`);
-    await hold("fore-give");                     // Di gives up
+    await hold("give");                   // Di gives up
     ok(/Di gave up/.test(await page.textContent(".splash")) && /Ice cream/.test(await page.textContent(".splash")), `${tag}: giving up shows the word`);
     await tapOn();
     await hold("fore-right"); await tapOn();     // Ana right: 2nd -> Ben is last, game over

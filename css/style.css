@@ -49,7 +49,7 @@ nav.tabs .brand { display: none; }
 .btn.ghost { background: transparent; }
 .btn.small { min-height: 36px; padding: 0 12px; font-size: 13.5px; border-radius: 8px; }
 .btn.big { min-height: 54px; font-size: 19px; font-weight: 850; letter-spacing: .01em; flex-direction: column; gap: 0; line-height: 1.1; border-radius: 14px; min-width: 0; }
-.btn .sub { font-size: 12.5px; font-weight: 600; letter-spacing: 0; opacity: .78; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.btn .sub { padding-bottom: .16em; font-size: 12.5px; font-weight: 600; letter-spacing: 0; opacity: .78; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .label { font-size: 11px; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
 .muted { color: var(--muted); }
 .small { font-size: 12.5px; }
@@ -161,7 +161,8 @@ select.txt.sel:disabled { opacity: .7; cursor: default; }
 .fore-name { color: var(--muted); font-size: 15px; font-weight: 700; }
 .fore-word { font-weight: 900; color: #fff; line-height: 1.05; width: 100%; max-width: 100%; flex: 1; min-height: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; }
 /* whole words only: fitFore() shrinks the size until the longest word fits one line */
-.fore-word span { display: block; max-width: 100%; overflow-wrap: normal; word-break: normal; hyphens: none; overflow: hidden; }
+/* the padding keeps the tails and edges of letters (g, j, p, q, y) inside the clipped box */
+.fore-word span { display: block; max-width: 100%; padding: .16em .04em; overflow-wrap: normal; word-break: normal; hyphens: none; overflow: hidden; }
 /* the moment after a guess: right = the word and place, wrong = "Not it" */
 .splash { position: fixed; inset: 0; z-index: 70; background: rgba(8,10,16,.95); display: flex; align-items: center; justify-content: center; padding: 20px; text-align: center; cursor: pointer; animation: spfade .2s ease-out; }
 .splash.quiet { pointer-events: none; background: rgba(8,10,16,.6); }
@@ -195,7 +196,7 @@ select.txt.sel:disabled { opacity: .7; cursor: default; }
 .settings .label { margin-top: 6px; }
 
 /* ------------------------------------------------ sheets */
-.sheet-back { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.5); display: flex; align-items: flex-end; justify-content: center; }
+.sheet-back { position: fixed; inset: 0; z-index: 65; background: rgba(0,0,0,.5); display: flex; align-items: flex-end; justify-content: center; }
 .bsheet { width: 100%; max-width: 520px; max-height: 84dvh; background: var(--card); border: 1px solid var(--line); border-radius: 16px 16px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
 .bsheet h3 { margin: 0; font-size: 21px; color: var(--accent-warm); }
 .bsheet h4 { margin: 6px 0 0; font-size: 14px; }

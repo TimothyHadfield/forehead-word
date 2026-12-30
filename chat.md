@@ -13,3 +13,6 @@
 
 ## 2026-12-16 — in person + remote pass, build 4 (builder, brief `manager-data/briefs/minigames-inperson-remote-brief-2026-12-16.md`)
 - Tim: "make each one supported so that you can play in person well and easily, but also a remot option". Online already has questions, answers and guesses on screen (no game change). Home wording now shared by all 8 mini games ("Online: your own phones" / "Together: one phone"). Live 1ba22b7.
+
+## 2026-12-30 — new-user fixes, build 5 (builder, manager's brief)
+- Asked: cut-off letters on the forehead screen, one-tap Give up, Back left the site. All fixed; `js/back.mjs` and `tests/back-ui.mjs` are the same files in all 8 mini games. The clipping test compares pictures with and without `overflow: hidden`, which also found the sides of "Gypsy" cut.

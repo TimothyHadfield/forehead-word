@@ -3,6 +3,7 @@
 // loaded only when someone opens a room or comes back to one.
 import { game, results, targetOf, MIN_PLAYERS, MAX_PLAYERS, ANSWERS } from "./game.mjs";
 import { CATEGORIES, pickWords, cleanWord, wordKey, MAX_LEN, MAX_Q, ord } from "./words.mjs";
+import { backButton, panels, askHTML } from "./back.mjs";
 
 const FX = window.FX, Profile = window.Profile;
 const ONLINE_URL = "./online.js?v=9e5f984d";   // node _online/tools/stamp.mjs
@@ -259,7 +260,7 @@ function renderFore() {
     ? `<div class="fore-count">${fore.count}</div><div class="fore-hint">${esc(name)}: hold it to your forehead, screen out</div><button class="btn small ghost fore-x" data-act="forecancel">Cancel</button>`
     : `<div class="fore-name">${esc(name)}'s word</div><div class="fore-word" style="font-size:min(${fitWord(w)}vw, ${fitWord(w) * 1.6}vh)"><span>${esc(w)}</span></div>
        <div class="fore-acts"><button class="btn big" data-act="fore-ask">Asked<span class="sub">a question</span></button><button class="btn big bad-b" data-act="fore-wrong">Wrong<span class="sub">guess</span></button><button class="btn big good-b" data-act="fore-right">Right<span class="sub">guess</span></button></div>
-       <button class="btn small ghost fore-x" data-act="fore-give">Give up</button>`;
+       <button class="btn small ghost fore-x" data-act="give">Give up</button>`;
   if (fore.count <= 0) fitFore();
 }
 
@@ -485,14 +486,14 @@ document.addEventListener("click", (e) => {
     ideas = pickWords(cat, 4, Math.random, vv ? Object.values(vv.words) : []); renderGame(true);
   }
   else if (a === "ask" || a === "guess") onlineMove(a);
-  else if (a === "give") { if (v && v.mode === "online") netAct({ t: "give" }); }
+  else if (a === "give") openSheet(askHTML("Give up?", "Give up", "give-yes"));
+  else if (a === "give-yes") { closeSheet(); if (fore) foreEnd({ t: "give" }); else if (v && v.mode === "online") netAct({ t: "give" }); }
   else if (a === "ans") { netAct({ t: "answer", a: b.dataset.a }); FX && FX.play("place"); }
   else if (a === "forehead") foreStart();
   else if (a === "forecancel") foreEnd(null);
   else if (a === "fore-ask") foreEnd({ t: "ask", aloud: true });
   else if (a === "fore-wrong") foreEnd({ t: "judge", ok: false });
   else if (a === "fore-right") foreEnd({ t: "judge", ok: true });
-  else if (a === "fore-give") foreEnd({ t: "give" });
   else if (a === "again") playAgain();
   else if (a === "quit") quitLocal();
 });
@@ -510,6 +511,21 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Enter" && e.target.id === "word") { e.preventDefault(); lockWord(); }
   if (e.key === "Enter" && e.target.id === "netCode") { e.preventDefault(); netGo("join"); }
 });
+
+// ------------------------------------------------------------------ the phone's Back button
+function askLeave() {
+  if (netOn()) openSheet(askHTML("Leave the room?", "Leave", "netleave"));
+  else if (L.s.phase === "over") quitLocal();
+  else openSheet(askHTML("Quit this game?", "Quit", "quit"));
+}
+function wireBack() {
+  backButton([
+    ...panels({ Profile, closeSheet, tab: () => tab, setTab }),
+    [() => fore, () => foreEnd(null)],
+    [() => L || netOn(), askLeave],
+    [() => !L && !netOn() && home !== "home", () => { home = "home"; renderPlay(); }],
+  ]);
+}
 
 // ------------------------------------------------------------------ boot
 function boot() {
@@ -529,7 +545,7 @@ function boot() {
   const saved = store.get("foreheadword:game", null);
   if (saved && saved.s && saved.s.v === 1 && Array.isArray(saved.s.people)) L = saved; else store.del("foreheadword:game");
   if (Profile) { try { Profile.settle(!!L, "g"); } catch (e) { /* ignore */ } }
-  setTab("play");
+  setTab("play"); wireBack();
   try { if (localStorage.getItem("online.forehead-word")) loadNet().then((o) => o.resume()).catch(() => {}); } catch (e) { /* no storage */ }
   if (window.PWA) PWA.safeToReload = () => !netOn() && !fore && !$(".sheet-back") && (!L || L.s.phase === "over") && !(document.activeElement && document.activeElement.closest && document.activeElement.closest("input"));
   window.ForeheadWord = { get L() { return L; }, get snap() { return NET.snap; }, get fore() { return fore; }, settings };

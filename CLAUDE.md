@@ -8,5 +8,6 @@ Read progress.md first, and direction.md for Tim's words. Tim's global rules and
 - Online: shared kit `_online`, Firestore project `th-board-games`, gameId `forehead-word`. No rules change (the rules take any gameId). Never write to live Firestore from unit tests.
 - Secrecy: a seat's own word is never in `publicView` or its own `privateView` until it is solved or the game ends. Tested per seat.
 - Kit copies, unchanged (`-text` in .gitattributes): js/online.js, js/fx.js, js/profile.js, js/pwa.js, sw.js, css/profile.css, tools/make-icons.mjs, tools/pwa-check.mjs. Update by re-copying from `Board and Card Games/_<kit>/`. online.js is loaded as `online.js?v=<stamp>` (`node _online/tools/stamp.mjs`).
+- `js/back.mjs` = the phone's Back button, `tests/back-ui.mjs` its check (`node tests/back-ui.mjs`): the same two files in all 8 mini games, so change them everywhere together.
 - Bump `data-version` on the pwa.js tag in index.html and every `?v=` together on each deploy that changes files.
 - No commercial version's name, wording or look anywhere (site, docs, commit messages).
