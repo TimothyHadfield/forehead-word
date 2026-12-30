@@ -269,7 +269,7 @@ function renderHome() {
   const n = settings.players;
   const names = `<div class="names">${Array.from({ length: n }, (_, i) => `<input class="txt" data-name="${i}" maxlength="12" placeholder="Player ${i + 1}" value="${esc(settings.names[i] || "")}" aria-label="Name of player ${i + 1}">`).join("")}</div>`;
   $("#v-play").innerHTML = `<div class="setup">
-    <div class="hero"><img src="icon.svg" alt=""><h1>Forehead Word</h1></div>
+    <div class="hero"><a class="hub" href="../" aria-label="All games"><img src="icon.svg" alt=""></a><img src="icon.svg" alt=""><h1>Forehead Word</h1></div>
     <p class="tagline">Everyone sees your word but you.</p>
     <button class="btn big warm" data-act="online">Online: your own phones<span class="sub">apart or in the same room</span></button>
     <div class="lbl-row"><span class="label">Together: one phone</span><button class="q" data-act="rules" aria-label="How to play">?</button></div>
@@ -307,7 +307,7 @@ function renderOnlineHome() {
       ${NET.msg ? `<p class="bad small" style="text-align:center">${esc(NET.msg)}</p>` : ""}
       <button class="btn small ghost" data-act="home">Back</button>`;
   }
-  $("#v-play").innerHTML = `<div class="setup"><div class="hero"><img src="icon.svg" alt=""><h1>Forehead Word</h1></div>${body}</div>`;
+  $("#v-play").innerHTML = `<div class="setup"><div class="hero"><a class="hub" href="../" aria-label="All games"><img src="icon.svg" alt=""></a><img src="icon.svg" alt=""><h1>Forehead Word</h1></div>${body}</div>`;
   if ($("#netCode")) wireFind();
 }
 
@@ -405,7 +405,7 @@ function renderGame(keepInput) {
   }
   const old = $("#word") || $("#say"), keep = old ? { id: old.id, v: old.value, f: document.activeElement === old } : null;
   $("#v-play").innerHTML = `<div class="game${p.phase === "over" ? " over" : ""}">
-    <div class="topbar"><span class="phase">${esc(phase)}</span>${v.code ? `<span class="code-tag">${esc(v.code)}</span>` : ""}<button class="q" data-act="rules" aria-label="How to play">?</button></div>
+    <div class="topbar"><a class="hub" href="../" aria-label="All games"><img src="icon.svg" alt=""></a><span class="phase">${esc(phase)}</span>${v.code ? `<span class="code-tag">${esc(v.code)}</span>` : ""}<button class="q" data-act="rules" aria-label="How to play">?</button></div>
     ${cardsOn && p.phase !== "over" ? `<div class="cards n${p.people.length}">${cardsHTML(v)}</div>` : ""}
     <div class="act">${body}</div>
     <div class="say-err" role="alert">${esc(err)}</div>
