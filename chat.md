@@ -16,3 +16,6 @@
 
 ## 2026-12-30 — new-user fixes, build 5 (builder, manager's brief)
 - Asked: cut-off letters on the forehead screen, one-tap Give up, Back left the site. All fixed; `js/back.mjs` and `tests/back-ui.mjs` are the same files in all 8 mini games. The clipping test compares pictures with and without `overflow: hidden`, which also found the sides of "Gypsy" cut.
+
+## 2027-01-01 — shared kits, build 13 (builder rollout-C)
+- online e980ca45, profile 2.5.2, fx 1.0.4; Back calls off a join in progress, no message after leaving one.

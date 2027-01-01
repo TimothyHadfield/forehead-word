@@ -1,7 +1,8 @@
 # Forehead Word: progress
 
 ## START HERE
-**Live now: build 5 (2026-12-30), fixes from a new-user test.** Older build notes follow.
+**Live now: build 13 (2027-01-01), the current shared kits** (online e980ca45, profile 2.5.2, fx 1.0.4). Back calls off a join that is still waiting for the host (`NET.joining`), and leaving it says nothing. Checks: `manager-data/briefs/kit-rollout-2026-12-31.md`.
+**Build 5 (2026-12-30), fixes from a new-user test.** Older build notes follow.
 - **Letters were cut off** on the big forehead screen (g, j, p, q, y, and the sides of a wide word): the box hides overflow and its line is tight, so `.fore-word span` got padding. The small button lines had the same cut.
 - **Give up asks first** ("Give up?" Keep playing / Give up), on one phone and online. The sheet now sits above the forehead screen.
 - **Back button** (`js/back.mjs`, the same file in all 8 mini games): the phone's Back closes what is open one layer at a time (rules, My stats, Settings, the Online screen, the big word) and asks "Quit this game?" / "Leave the room?" instead of leaving the site. `wireBack()` in app.mjs lists the layers: a new panel needs a line there.
