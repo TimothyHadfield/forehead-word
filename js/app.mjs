@@ -6,7 +6,7 @@ import { CATEGORIES, pickWords, cleanWord, wordKey, MAX_LEN, MAX_Q, ord } from "
 import { backButton, panels, askHTML } from "./back.mjs";
 
 const FX = window.FX, Profile = window.Profile;
-const ONLINE_URL = "./online.js?v=b68202f2";   // node _online/tools/stamp.mjs
+const ONLINE_URL = "./online.js?v=e980ca45";   // node _online/tools/stamp.mjs
 const $ = (sel, root = document) => root.querySelector(sel);
 const esc = (t) => String(t == null ? "" : t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const clamp = (v, lo, hi, d) => { v = Math.round(Number(v)); return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; };
@@ -33,7 +33,7 @@ const wordSelect = (id, val, dis) => `<select class="txt sel" id="${id}" ${dis ?
 // ------------------------------------------------------------------ state
 // L = the one-phone game { s, gid }; NET = the online room (kit) and its last snapshot.
 let L = null, tab = "play", home = "home", uncovered = -1, err = "", fore = null, ideas = [];
-const NET = { room: null, loading: null, snap: null, busy: false, msg: "" };
+const NET = { room: null, loading: null, snap: null, busy: false, joining: false, msg: "" };
 const saveLocal = () => { if (L) store.set("foreheadword:game", L); };
 const netOn = () => !!(NET.snap && ["lobby", "joining", "playing", "finished"].includes(NET.snap.status));
 const netPlaying = () => !!(NET.snap && (NET.snap.status === "playing" || NET.snap.status === "finished") && NET.snap.pub);
@@ -107,16 +107,16 @@ async function netGo(kind) {
   settings.netName = name; saveSettings();
   const code = (($("#netCode") || {}).value || "").trim().toUpperCase();
   if (kind === "join" && !/^([0-9]{2}|[A-Z0-9]{4,8})$/.test(code.replace(/[^A-Z0-9]/g, ""))) { NET.msg = "Type the room code."; renderPlay(); return; }
-  NET.busy = true; NET.msg = ""; renderPlay();
+  NET.busy = true; NET.joining = kind === "join"; NET.msg = ""; renderPlay();
   let r;
   try {
     const o = await loadNet();
     r = kind === "create"
       ? await o.createRoom({ name, seats: ["human"].concat(Array(MAX_PLAYERS - 1).fill("empty")), options: Object.assign(optsOf(settings.words), { turnTimeoutSec: 0 }) })
-      : await o.joinRoom(code, name);
+      : !NET.joining ? { ok: false, left: true } : await o.joinRoom(code, name);   // called off while the kit was loading
   } catch (e) { r = { ok: false, message: "Online play couldn't load. Check your internet and try again." }; }
-  NET.busy = false;
-  if (!r.ok) NET.msg = r.message || "That didn't work. Try again.";
+  NET.busy = NET.joining = false;
+  if (!r.ok && !r.left) NET.msg = r.message || "That didn't work. Try again.";   // left = went away before the host answered
   renderPlay();
 }
 // "Find players" (shared kit): lists rooms waiting for players; a tap types the code and presses Join.
@@ -132,7 +132,9 @@ async function netAct(a) {
   const r = await NET.room.act(a);
   if (!r.ok && r.message) toast(r.message);
 }
+const goHome = () => { if (NET.joining) netLeave(); else { home = "home"; renderPlay(); } };   // Back also calls off a join in progress
 function netLeave() {
+  if (NET.joining) NET.busy = NET.joining = false;   // the form can be used again at once
   if (Profile && netPlaying() && NET.snap.pub.phase !== "over") { try { Profile.abandon("online"); } catch (e) { /* ignore */ } }
   const r = NET.room; NET.snap = null; home = "home";
   if (r) r.leave();
@@ -473,7 +475,7 @@ document.addEventListener("click", (e) => {
   else if (a === "close") { if (b.closest(".bsheet")) closeSheet(); else if (v && v.mode === "online") { netAct({ t: "close" }); FX && FX.play("ding"); } }
   else if (a === "stats") Profile && Profile.openPanel();
   else if (a === "online") { home = "online"; NET.msg = ""; renderPlay(); }
-  else if (a === "home") { home = "home"; renderPlay(); }
+  else if (a === "home") goHome();
   else if (a === "local") startLocal();
   else if (a === "netcreate") netGo("create");
   else if (a === "netjoin") netGo("join");
@@ -514,7 +516,8 @@ document.addEventListener("keydown", (e) => {
 
 // ------------------------------------------------------------------ the phone's Back button
 function askLeave() {
-  if (netOn()) openSheet(askHTML("Leave the room?", "Leave", "netleave"));
+  if (NET.joining) netLeave();                       // Back while joining: call it off
+  else if (netOn()) openSheet(askHTML("Leave the room?", "Leave", "netleave"));
   else if (L.s.phase === "over") quitLocal();
   else openSheet(askHTML("Quit this game?", "Quit", "quit"));
 }
@@ -523,7 +526,7 @@ function wireBack() {
     ...panels({ Profile, closeSheet, tab: () => tab, setTab }),
     [() => fore, () => foreEnd(null)],
     [() => L || netOn(), askLeave],
-    [() => !L && !netOn() && home !== "home", () => { home = "home"; renderPlay(); }],
+    [() => !L && !netOn() && home !== "home", goHome],
   ]);
 }
 
